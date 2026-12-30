@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>סקיפי</title>
+<meta name="claude:search" content="Skipi is a Hebrew companion app for beginner skiers. A person answers a short questionnaire, gets a preparation plan, sees daily drills for each ski day, reads short lessons and reports progress in a journal that decides the next day's drills. It shows a violet alpine scene with a piste that fills with flags. Also: ski trainer, ski trip planner, learn to ski app prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150d29);--ink:light-dark(#21133f,#f3eeff);--soft:light-dark(#5d5079,#bdb0dc);--deep:light-dark(#4a249c,#2d1764);--tint:light-dark(#efe8ff,#251844);--line:light-dark(#d5c8f2,#46346f);--hot:light-dark(#d93a12,#ff8a62);--btn:#d93a12;--link:light-dark(#4a249c,#c9b3ff);--snow:light-dark(#fff,#d9cdf5);--sky:light-dark(#cdb8fa,#1f1147)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px);font-weight:800}h2{font-size:clamp(24px,4vw,32px);font-weight:800}h3{font-size:20px;font-weight:600}
+p{margin:0;max-width:66ch}a{color:var(--link)}
+.wrap{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,5vw,52px)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 18px;font-weight:700}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff}
+button.plain{border-color:transparent;background:none;text-decoration:underline}
+button[aria-pressed=true]{background:#4a249c;border-color:#4a249c;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.soft{color:var(--soft)}.small{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{font:800 27px Rubik,Arial,sans-serif}
+#state{margin-inline-start:auto;font-size:14px;opacity:.9}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 8px}
+nav a{flex:1;text-align:center;padding:12px 2px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+nav a[aria-current]{background:#4a249c;color:#fff}
+nav[hidden]{display:none}
+@media(min-width:760px){body{padding-bottom:0}nav{position:static;border:0;background:var(--deep);justify-content:center;padding-bottom:12px}nav a{flex:none;color:#fff;padding:10px 20px;font-size:16px}nav a[aria-current]{background:#fff;color:#4a249c}}
+#demo{background:var(--btn);color:#fff}#demo .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:8px}
+#demo button{background:#fff;color:#8f2205;border:0}#demo p{flex:1 1 220px}
+</style>
+<header><div class="wrap"><span class="logo">סקיפי</span><span id="state" role="status"></span></div></header>
+<nav id="nav" aria-label="ניווט ראשי" hidden></nav>
+<div id="demo" hidden><div class="wrap"><p><b>מצב הדגמה.</b> הנתונים לדוגמה בלבד ולא נשמרים.</p><button data-a="next">ליום הבא</button><button data-a="exit">יציאה</button></div></div>
+<style>
+.hero{background:var(--deep);color:#fff}.hero .txt{padding-block:clamp(26px,5vw,46px) 26px;display:grid;gap:12px}
+.hero p{font-size:19px}.scene{display:block;width:100%;height:auto;background:var(--sky)}
+.note{background:var(--tint);border-radius:14px;padding:14px 18px}
+.note.stop{background:var(--btn);color:#fff}
+.drills{display:grid;gap:0;margin-top:18px}
+.drill{display:grid;grid-template-columns:130px 1fr;gap:22px;padding-block:24px;border-top:1px solid var(--line)}
+.drill svg,.lesson svg{width:100%;background:var(--tint);border-radius:14px;display:block}
+.drill h3{margin-bottom:6px}.drill ol,.lesson ol{margin:8px 0;padding-inline-start:22px}
+.tag{display:inline-block;color:var(--hot);font-weight:700;font-size:15px}
+@media(max-width:560px){.drill{grid-template-columns:78px 1fr;gap:14px}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px;align-items:start}
+.task{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task input{width:24px;height:24px;flex:none;accent-color:#6a3fd0;margin:2px 0 0}
+.task input:checked+span{text-decoration:line-through;color:var(--soft)}
+.bar{height:14px;border-radius:9px;background:var(--tint);overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:var(--hot)}
+details.lesson{border-top:1px solid var(--line)}details.lesson summary{cursor:pointer;padding:17px 0;font:600 20px Rubik,Arial,sans-serif}
+.lesson .in{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:24px;padding-bottom:24px}@media(max-width:560px){.lesson .in{grid-template-columns:1fr}.lesson svg{max-width:170px}}
+.quiz{max-width:640px;display:grid;gap:20px}.opts{display:grid;gap:10px}.opts button{text-align:start;min-height:56px}
+input[type=date],input[type=text],input[type=number],textarea{width:100%;font-size:17px;min-height:50px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.log{display:grid;gap:22px;max-width:680px;margin-top:20px}
+.chart{display:flex;gap:10px;align-items:flex-end;height:170px;margin-top:16px}.chart div{flex:1;max-width:70px;text-align:center;font-weight:700;font-size:14px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.chart i{display:block;background:#7d54dd;border-radius:8px 8px 0 0}
+.err{color:var(--hot);font-weight:700}
+</style>
+<main id="main"><p class="wrap band">טוענים את סקיפי…</p></main>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const add=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n))};
+const num=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},gap=(a,b)=>num(b)-num(a);
+const nice=s=>{const[y,m,d]=s.split('-');return `${+d}.${+m}.${y}`};
+
+const V={
+ snow:['סדרת סרטונים למתחילים, איגוד המדריכים האמריקאי','https://thesnowpros.org/?p=1683'],
+ rei:['סרטון: איך גולשים, REI','https://www.rei.com/learn/expert-advice/how-to-ski'],
+ up:['סרטון: איך קמים אחרי נפילה, REI','https://www.rei.com/blog/snowsports/3-ways-to-get-up-after-falling-on-skis'],
+ drag:['סרטון: מעלית גרירה, Ellis Brigham','https://www.ellis-brigham.com/news-and-blogs/how-to-get-on-and-off-a-drag-lift-in-3-easy-steps'],
+ chair:['סרטון: רכבל כיסאות, Ellis Brigham','https://www.ellis-brigham.com/news-and-blogs/how-to-get-on-and-off-a-chair-lift-in-5-steps'],
+ fis:['כללי ההתנהגות הרשמיים של FIS, מסמך באנגלית','https://assets.fis-ski.com/f/252177/49280306c8/fis-code-of-conduct-for-skiers-and-snowboarders-en.pdf']};
+const L=[
+ ['boots','נעליים ומגלשיים','boot',['גורבי סקי אחד בכל רגל, בלי מכנס בתוך הנעל.','בעמידה זקופה הבהונות נוגעות קלות בקצה; בכיפוף ברכיים הן מתרחקות מעט.','סוגרים את האבזמים כך שהעקב לא מתרומם, אבל בלי כאב.','מנקים שלג מהסוליה, מכניסים את הבוהן למתקן ולוחצים עם העקב.'],'את המחברים מכוונים רק בחנות ההשכרה, לפי הנתונים שלכם.','snow'],
+ ['stance','עמידה נכונה','par',['מגלשיים מקבילים, ברוחב הירכיים.','קרסוליים וברכיים כפופים מעט, והשוקיים נשענות על קדמת הנעל.','ידיים קדימה ולצדדים, מבט רחוק ולא על המגלשיים.'],'הטעות הנפוצה: להישען אחורה. זה מקשה על השליטה.','rei'],
+ ['climb','הליכה ועלייה במדרון','side',['עומדים לרוחב המדרון, כשהמגלשיים לא פונים למטה.','מטים את המגלשיים לעבר ההר כדי שהקצוות יאחזו בשלג.','עולים בצעדים צדדיים קטנים.'],'אם מתחילים להחליק, בודקים שהמגלשיים באמת לרוחב המדרון.','snow'],
+ ['fall','נפילה וקימה','side',['עוצרים את ההחלקה ונושמים. בודקים שאין כאב.','מסדרים את המגלשיים מקבילים, לרוחב המדרון ומתחת לגוף.','מקרבים את הגוף אל מעל המגלשיים ודוחפים בידיים כדי לקום.','אם לא מצליחים, מסירים מגלש אחד וקמים.'],'אם כואב, לא קמים בכוח. מבקשים עזרה מצוות המסלול.','up'],
+ ['wedge','בלימת פלוג','wide',['קצות המגלשיים קרובים ולא מצטלבים, והזנבות רחוקים.','דוחפים את העקבים החוצה במידה שווה.','ככל שהפלוג רחב יותר, מאטים יותר.','מתרגלים רק במדרון מתון שנגמר בשטח ישר.'],'הטעות הנפוצה: ברכיים נצמדות זו לזו.','rei'],
+ ['turn','פנייה ראשונה','turn',['גולשים לאט בפלוג קטן.','מעבירים לחץ בהדרגה למגלש החיצוני. בפנייה ימינה זה מגלש שמאל.','מביטים לכיוון שאליו רוצים להגיע.','מסיימים כשהמגלשיים לרוחב המדרון והמהירות יורדת.'],'לא מסובבים את הכתפיים בכוח. הרגליים מובילות.','rei'],
+ ['link','חיבור פניות','link',['מסיימים פנייה אחת לפני שמתחילים את הבאה.','משתמשים בכל רוחב השטח הפנוי.','שולטים במהירות דרך צורת הפנייה, ולא רק בבלימה.'],'אם המהירות עולה, משלימים את הפנייה לרוחב המדרון ועוצרים.','snow'],
+ ['drag','מעלית גרירה','lift',['מחזיקים את שני המקלות ביד אחת, בלי הלולאות על פרק היד.','מעבירים את הדיסקית בין הרגליים ונשארים בעמידה. לא מתיישבים.','שומרים על מגלשיים ישרים במסילה.','אם נופלים, משחררים ומתפנים מיד מהמסילה.'],'בפעם הראשונה עולים עם מדריך, או אומרים למפעיל שאתם מתחילים.','drag'],
+ ['chair','רכבל כיסאות','lift',['מוציאים את הידיים מלולאות המקלות ומחזיקים תיק מלפנים.','נעמדים בקו הסימון, מסתכלים לאחור ומתיישבים בעדינות.','מורידים את מעקה הבטיחות ונשארים ישובים עד האזור המסומן.','בירידה מרימים את קצות המגלשיים, קמים ומתרחקים מהאזור.'],'לפני העלייה מוודאים שיש למעלה מסלול ברמה שלכם.','chair'],
+ ['rules','כללי המסלול','link',['לא מסכנים אחרים, ומתאימים מהירות ליכולת ולתנאים.','מי שמגיע מאחור אחראי לא לפגוע במי שלפניו, ועוקף במרחק מספיק.','מסתכלים למעלה לפני שמתחילים לגלוש או חוצים מסלול.','לא עוצרים במקום צר או נסתר. הולכים רק בצד המסלול.','מצייתים לשלטים, עוזרים בתאונה ומוסרים פרטים.'],'זהו תקציר. באתר ייתכנו כללים נוספים.','fis'],
+ ['wear','קסדה, לבוש וראות','boot',['קסדה מותאמת שלא זזה כשמנידים את הראש.','משקפי סקי, כפפות אטומות ושכבות שאפשר להסיר.','קרם הגנה ומים, גם ביום מעונן.'],'קר, רטוב או עייף? נכנסים לנוח. הרבה טעויות קורות בסוף היום.','snow'],
+ ['choose','בחירת מסלול','link',['מתחילים באזור הלימוד, שנגמר בשטח ישר.','באירופה מסלול ירוק או כחול הוא הקל. בצפון אמריקה הקל הוא ירוק, וכחול כבר קשה יותר.','בודקים במפה איך חוזרים למטה, ומתי נסגרות המעליות.'],'אם מסלול נראה תלול מדי, לא יורדים בו. מבקשים עזרה מהצוות.','snow']];
+const D=[
+ ['d1','עמידה מאוזנת','par','stance','במקום, על שטח ישר',['כופפו מעט קרסוליים וברכיים.','העבירו משקל קדימה, אחורה ולאמצע.','הרימו מגלש אחד קלות, ואז את השני.'],'עומדים על כל רגל 3 שניות.'],
+ ['d2','צעדים צדדיים','side','climb','מדרון מתון מאוד',['עמדו לרוחב המדרון.','עלו 10 צעדים קטנים.','רדו באותה דרך.'],'עולים ויורדים בלי להחליק.'],
+ ['d3','קימה מנפילה','side','fall','שטח כמעט ישר',['שבו בזהירות על השלג.','סדרו מגלשיים לרוחב המדרון.','קומו בעזרת הידיים.'],'קמים לבד פעמיים.'],
+ ['d4','החלקה ישרה','par','stance','מדרון לימוד שנגמר בשטח ישר',['התחילו נמוך במדרון.','החליקו בעמידה רכה.','תנו למגלשיים לעצור לבד בשטח הישר.'],'שלוש החלקות בלי להישען אחורה.'],
+ ['d5','החלקה בפלוג','wedge','wedge','מדרון לימוד',['פתחו את העקבים החוצה.','שמרו על קצוות קרובים.','החליקו לאט עד השטח הישר.'],'שומרים על צורת הפלוג לאורך כל ההחלקה.'],
+ ['d6','עצירה בפלוג','wide','wedge','מדרון לימוד',['החליקו בפלוג קטן.','הרחיבו אותו בהדרגה.','המתינו לעצירה מלאה.'],'שלוש עצירות מלאות ברצף.'],
+ ['d7','עצירה בנקודה','wide','wedge','מדרון לימוד פנוי',['בחרו מראש נקודה בשלג.','האטו לפניה.','עצרו לידה.'],'עוצרים קרוב לנקודה בשלושה ניסיונות מתוך ארבעה.'],
+ ['d8','פנייה לכל צד','turn','turn','מדרון לימוד',['התחילו בפלוג קטן.','לחצו על המגלש החיצוני.','סיימו לרוחב המדרון.'],'שתי פניות נשלטות לכל צד.'],
+ ['d9','שתי פניות מחוברות','link','link','מדרון לימוד רחב',['השלימו פנייה אחת.','האטו לרוחב המדרון.','התחילו פנייה לצד השני.'],'מחברים ימינה ושמאלה בלי לעצור.'],
+ ['d10','שליטה במהירות','link','link','מסלול קל ופנוי',['גלשו חמש פניות.','עגלו כל פנייה עד שמאטים.','עצרו בצד המסלול.'],'המהירות נשארת אחידה בכל הפניות.'],
+ ['d11','מסלול קל מלא','link','choose','המסלול הקל ביותר באתר',['בדקו את המפה לפני העלייה.','עצרו למנוחה בצד, במקום גלוי.','הביטו למעלה לפני שממשיכים.'],'יורדים בשליטה, עם הפסקות.'],
+ ['d12','סיום פנייה במקביל','par','link','מסלול קל ומוכר',['התחילו פנייה בפלוג קטן.','כשהמהירות יורדת, קרבו את המגלש הפנימי.','סיימו עם מגלשיים מקבילים.'],'עושים זאת פעמיים לכל צד.']];
+const START=[0,0,5,8],DI=Object.fromEntries(D.map((d,i)=>[d[0],i]));
+const RES={good:'הצלחתי',almost:'כמעט',no:'עדיין לא'};
+
+/* storage */
+let S={},demo=null,remote=null,uid=null,chain=Promise.resolve();
+const LS='skipi-v1';
+try{S=JSON.parse(localStorage.getItem(LS))||{}}catch{}
+const store=()=>demo?demo.S:S,get=k=>store()[k]?.data??null;
+const say=t=>$('#state').textContent=t;
+const local=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch{}};
+function push(k){if(!remote)return;const v={...S[k],key:k};say('שומרים…');chain=chain.then(()=>remote.doc('data/users/'+uid+'/'+k).set(v)).then(()=>say('נשמר בחשבון'),()=>say('נשמר במכשיר הזה בלבד'))}
+function put(k,data){store()[k]={data,ts:Date.now()};if(demo)return;local();remote?push(k):say('נשמר במכשיר הזה')}
+async function connect(){
+ try{
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)throw 0;
+  uid=await user.id();if(!uid)throw 0;
+  let own=null;try{own=localStorage.getItem('skipi-owner')}catch{}
+  if(own&&own!==uid)S={};
+  try{localStorage.setItem('skipi-owner',uid)}catch{}
+  const snap=await db.collection('data/users/'+uid).get(),seen={};
+  snap.docs.forEach(d=>{const v=d.data();if(!v?.key)return;seen[v.key]=v.ts;if(!S[v.key]||v.ts>S[v.key].ts)S[v.key]={data:v.data,ts:v.ts}});
+  remote=db;local();say('מחובר לחשבון');
+  if(!snap.metadata?.fromCache)for(const k in S)if(!(seen[k]>=S[k].ts))push(k);
+  if(!demo&&!/TEXTAREA|INPUT/.test(document.activeElement?.tagName)){if(get('profile')&&step>=0&&!editing)step=-1;render()}
+ }catch{say('הנתונים נשמרים במכשיר הזה')}
+}
+
+/* logic */
+const today=()=>demo?demo.date:iso(new Date());
+const logs=()=>Object.keys(store()).filter(k=>k.startsWith('log-')&&store()[k].data).map(k=>({date:k.slice(4),...store()[k].data})).sort((a,b)=>a.date<b.date?-1:1);
+const last=before=>{const r={};logs().filter(l=>!before||l.date<before).forEach(l=>Object.assign(r,l.res));return r};
+const level=p=>p.exp==='0'?1:p.can==='turn'?3:p.can==='stop'?2:1;
+/* a drill that did not work returns, and nothing beyond it opens */
+function drillsFor(date){
+ const p=get('profile'),st=START[level(p)],r=last(date),fail=D.findIndex(d=>r[d[0]]&&r[d[0]]!=='good');
+ if(fail>=0){const out=[fail];if(fail>0)out.unshift(fail-1);return out.map(i=>D[i])}
+ const open=D.filter((d,i)=>i>=st&&r[d[0]]!=='good').slice(0,3);
+ return open.length?open:D.slice(-3)}
+const known=()=>{const p=get('profile'),r=last();return D.map((d,i)=>r[d[0]]?r[d[0]]==='good':i<START[level(p)])};
+const blocked=()=>{const c=get('profile')?.cleared||0;return logs().some(l=>l.pain&&(l.at||0)>c)};
+function plan(p){
+ const w=p.weeks,out=[],sets={low:['8 כיפופי ברכיים, 2 סבבים','ישיבה על קיר 15 שניות, 3 סבבים','הליכה מהירה 15 דקות'],mid:['12 כיפופי ברכיים, 3 סבבים','ישיבה על קיר 30 שניות, 3 סבבים','מדרגות או הליכה מהירה 20 דקות'],high:['15 כיפופי ברכיים, 3 סבבים','ישיבה על קיר 45 שניות, 3 סבבים','ריצה קלה או מדרגות 25 דקות']}[p.fit];
+ for(let i=w;i>=1;i--)out.push([i===1?'השבוע האחרון':`${i} שבועות לפני`,i===1?[['f1-0','מתיחות קלות 10 דקות'],['f1-1','עמידה על רגל אחת, 30 שניות לכל צד']]:sets.map((t,k)=>[`f${i}-${k}`,t])]);
+ return out}
+const GEAR=[['g1','ביטוח נסיעות שכולל ספורט חורף וחילוץ'],['g2','שיעור עם מדריך ליום הראשון'],['g3','השכרת מגלשיים, נעליים וקסדה'],['g4','סקי-פס שמתאים לאזור המתחילים']],
+ PACK=[['p1','משקפי סקי וכפפות אטומות'],['p2','שכבה תרמית, פליז, מעיל ומכנסי סקי'],['p3','שני זוגות גורבי סקי'],['p4','קרם הגנה ושפתון עם מסנן'],['p5','מספר החילוץ של האתר שמור בטלפון']];
+
+/* drawings */
+function diag(k){
+ const s=(x,y,a,c='#4a249c')=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-5 38V-30Q-5 -42 0 -44Q5 -42 5 -30V38Z" fill="${c}"/><rect x="-6" y="-4" width="12" height="17" rx="4" fill="#d93a12"/></g>`;
+ const g={par:s(48,60,0)+s(72,60,0),wedge:s(42,62,14)+s(78,62,-14),wide:s(36,62,27)+s(84,62,-27),side:s(60,46,90)+s(60,74,90),
+ turn:'<path d="M25 14C25 62 50 84 100 92" fill="none" stroke="#7d54dd" stroke-width="6" stroke-dasharray="9 7"/>'+`<g transform="translate(22 28) scale(.62)">${s(38,46,-32)}${s(68,30,-52)}</g>`,
+ link:'<path d="M60 8C120 26 112 48 60 58S4 90 60 112" fill="none" stroke="#7d54dd" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="58" r="8" fill="#d93a12"/>',
+ lift:'<path d="M4 26L116 10" stroke="#4a249c" stroke-width="4"/><path d="M60 18V62" stroke="#4a249c" stroke-width="5"/><path d="M36 62H84V92H36Z" fill="#7d54dd"/><path d="M30 92H90" stroke="#d93a12" stroke-width="8" stroke-linecap="round"/>',
+ boot:'<path d="M38 16H72L78 62L98 74Q104 80 102 92H34Z" fill="#4a249c"/><path d="M36 38H76M36 56H80M58 78H100" stroke="#fff" stroke-width="5"/><path d="M14 98H112" stroke="#d93a12" stroke-width="8" stroke-linecap="round"/>'}[k];
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#efe8ff"/>${g}</svg>`}
+const PTS=[[520,92],[566,112],[606,138],[592,168],[540,184],[476,198],[424,220],[416,250],[466,274],[534,290],[592,312],[612,344]];
+function scene(k){
+ const n=k?k.filter(Boolean).length:0,cur=k?Math.max(0,k.findIndex(x=>!x)):3,at=PTS[k&&n===D.length?11:cur],sm=innerWidth<620;
+ const tree=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M0-50L20-14H10L28 16H-28L-10-14H-20Z" fill="#2d1764"/><path d="M0-50L20-14H10L28 16H0Z" fill="#4a249c"/><path d="M-4 16H4V28H-4Z" fill="#1c0d42"/></g>`;
+ return `<svg class="scene" viewBox="${sm?'225 0 550 390':'0 0 1000 390'}" role="img" aria-label="${k?`מסלול ההתקדמות: ${n} מתוך ${D.length} מיומנויות`:'גולש במסלול הררי'}">
+ <circle cx="725" cy="76" r="34" fill="#ff9a73"/>
+ <path d="M0 220L120 118L210 176L330 70L450 190L640 100L760 176L880 90L1000 170V390H0Z" fill="#9c7be6"/>
+ <path d="M0 330Q170 300 290 210L500 44Q520 30 540 46L700 196Q810 300 1000 316V390H0Z" fill="var(--snow)"/>
+ <path d="M520 38Q532 38 540 46L700 196Q810 300 1000 316V390H790Q700 300 650 220T520 38Z" fill="#d9c9fb"/>
+ <path d="M${PTS.map(p=>p.join(' ')).join('L')}" fill="none" stroke="#b79cf0" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
+ ${tree(300,270,1)}${tree(350,300,1.2)}${tree(262,318,1.3)}${tree(700,280,1)}${tree(742,322,1.3)}${tree(120,340,1.2)}${tree(890,340,1.3)}
+ ${PTS.map((p,i)=>`<g transform="translate(${p})"><path d="M0 4V-20" stroke="#21133f" stroke-width="3"/><path d="M0-20L17-14L0-8Z" fill="${k?.[i]?'#d93a12':'#fff'}" stroke="#21133f" stroke-width="1.5"/></g>`).join('')}
+ <g transform="translate(${at[0]-20} ${at[1]-2})"><path d="M-22 9L20 15M-20 3L22 9" stroke="#21133f" stroke-width="4" stroke-linecap="round"/><path d="M-2 5L8-6L-3-20" fill="none" stroke="#21133f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M-3-18L4-36" stroke="#d93a12" stroke-width="12" stroke-linecap="round"/><path d="M3-32L18-22L10 6" fill="none" stroke="#d93a12" stroke-width="4"/><circle cx="8" cy="-47" r="8" fill="#4a249c"/></g></svg>`}
+
+/* views */
+let step=-1,editing=false,draft={},ld=null,wipe=false,msg='';
+const Q=[
+ ['exp','כמה חופשות סקי כבר עשיתם?',[['0','זו הראשונה'],['1','אחת'],['2','שתיים או יותר']]],
+ ['can','מה אתם עושים היום בלי עזרה?',[['none','עדיין לא עוצר/ת בביטחון'],['stop','עוצר/ת במדרון מתון'],['turn','מחבר/ת פניות ועוצר/ת']]],
+ ['fit','מה רמת הכושר שלכם?',[['low','כמעט לא מתאמנ/ת'],['mid','פעם או פעמיים בשבוע'],['high','שלוש פעמים בשבוע או יותר']]],
+ ['trip','מתי ולאן נוסעים?'],['ok','רגע לפני שמתחילים']];
+const views={today:'היום',prep:'הכנה',lessons:'שיעורים',journal:'יומן',profile:'פרופיל'};
+const view=()=>{const h=location.hash.slice(1);return views[h]?h:'today'};
+const pending='<p class="note small"><b>אב-טיפוס.</b> התרגילים וההסברים טרם אושרו בידי מדריך סקי מוסמך, ולכן אין לתרגל לפיהם על השלג. סקיפי אינה תחליף לשיעור.</p>';
+const vid=k=>`<a href="${V[k][1]}" target="_blank" rel="noopener">${V[k][0]}</a>`;
+const drill=(d,r)=>`<article class="drill">${diag(d[2])}<div>${r&&r!=='good'?'<span class="tag">חוזר לתרגול</span>':''}<h3>${d[1]}</h3><p class="soft">${d[4]}</p><ol>${d[5].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>הצלחתם אם:</b> ${d[6]}</p><p class="small"><a href="#lessons" data-a="lesson" data-v="${d[3]}">להסבר המלא</a></p></div></article>`;
+
+function welcome(){return `<section class="hero"><div class="wrap txt"><h1>מגיעים מוכנים לסקי הראשון</h1><p>תוכנית הכנה, תרגילים לכל יום על השלג ויומן שמתאים את מחר למה שהצליח היום.</p><div class="row"><button class="go" data-a="start">מתחילים</button><button data-a="demo" style="color:var(--ink)">צפייה בהדגמה</button></div></div>${scene()}</section>`}
+function quiz(){
+ const[k,t,o]=Q[step];let b='';
+ if(o)b=`<div class="opts">${o.map(([v,l])=>`<button data-a="ans" data-v="${v}" aria-pressed="${draft[k]===v}">${l}</button>`).join('')}</div>`;
+ else if(k==='trip')b=`<label>היום הראשון על השלג<input type="date" id="q-date" data-d="date" value="${esc(draft.date)}"></label><label>יעד (לא חובה)<input type="text" id="q-place" data-d="place" maxlength="60" value="${esc(draft.place)}"></label><label>מספר ימי גלישה<input type="number" id="q-days" data-d="days" min="1" max="14" value="${esc(draft.days||5)}"></label>`;
+ else b=`<p>סקיפי מיועדת לבני 18 ומעלה, ואינה תחליף לשיעור עם מדריך. אם יש לכם מצב רפואי או כאב, התייעצו עם רופא לפני האימונים.</p><label class="task"><input type="checkbox" id="q-ok" data-d="ok" ${draft.ok?'checked':''}><span>אני בן/בת 18 ומעלה, וקראתי והבנתי</span></label>`;
+ return `<section class="wrap band"><div class="quiz"><p class="soft">שאלה ${step+1} מתוך ${Q.length}</p><h1>${t}</h1>${b}${msg?`<p class="err" role="alert">${msg}</p>`:''}<div class="row">${o?'':`<button class="go" data-a="fwd">${step===Q.length-1?'לתוכנית שלי':'המשך'}</button>`}<button class="plain" data-a="back">חזרה</button></div></div></section>`}
+function vToday(){
+ const p=get('profile'),t=today(),to=gap(t,p.date),n=-to+1,k=known(),c=k.filter(Boolean).length,inTrip=to<=0&&n<=p.days;
+ const h=to>0?(to===1?'מחר עולים על השלג':`עוד ${to} ימים לשלג`):inTrip?`יום ${n} על השלג`:'איך היה על השלג?';
+ let b;
+ if(blocked())b=`<div class="note stop"><h2>עוצרים את הגלישה</h2><p>דיווחתם על כאב או פציעה. אל תמשיכו לגלוש, ופנו לצוות החילוץ של האתר או לרופא. בחירום באירופה מתקשרים 112.</p></div><button data-a="clear" style="margin-top:16px">איש מקצוע רפואי אישר לי לחזור</button>`;
+ else if(n>p.days)b=`<h2>החופשה הסתיימה</h2><p style="margin-block:10px 16px">ביומן מחכה סיכום ההתקדמות שלכם.</p><a href="#journal">לסיכום</a>`;
+ else{const day=to>0?p.date:t,r=last(day),done=get('log-'+t);
+  b=`<h2>${to>0?'מה מחכה ביום הראשון':'התרגילים להיום'}</h2><p class="soft" style="margin-top:6px">עוברים לתרגיל הבא רק אחרי שהקודם הצליח.</p><div class="drills">${drillsFor(day).map(d=>drill(d,r[d[0]])).join('')}</div>${to>0?'<a href="#prep">לתוכנית ההכנה</a>':`<a href="#journal"><b>${done?'הדיווח להיום נשמר. לעריכה':'סיימתם? לדיווח היומי'}</b></a>`}`}
+ return `<section class="hero"><div class="wrap txt"><h1>${h}</h1><p>${p.place?esc(p.place)+' · ':''}${c} מתוך ${D.length} מיומנויות במסלול שלכם</p></div>${scene(k)}</section><section class="wrap band">${pending}<div style="margin-top:28px">${b}</div></section>`}
+function vPrep(){
+ const p=get('profile'),done=get('prep')||{},fit=plan(p),all=[...fit.flatMap(f=>f[1]),...GEAR,...PACK],n=all.filter(a=>done[a[0]]).length;
+ const list=a=>a.map(([i,t])=>`<label class="task"><input type="checkbox" id="t-${i}" data-t="${i}" ${done[i]?'checked':''}><span>${t}</span></label>`).join('');
+ return `<section class="wrap band"><h1>ההכנה שלכם</h1><p id="pn" style="margin-top:10px">${n} מתוך ${all.length} משימות הושלמו</p><div class="bar"><i id="pb" style="width:${n/all.length*100}%"></i></div><div class="cols" style="margin-top:30px"><div><h2>אימונים קצרים</h2>${fit.map(([h,a])=>`<h3 style="margin-top:22px">${h}</h3>${list(a)}`).join('')||'<p style="margin-top:12px">החופשה כבר כאן. מתמקדים בציוד ובמנוחה.</p>'}<p class="soft small" style="margin-top:14px">עוצרים אם יש כאב, סחרחורת או קוצר נשימה חריג.</p></div><div><h2>לסגור לפני הנסיעה</h2>${list(GEAR)}<h2 style="margin-top:30px">לארוז</h2>${list(PACK)}</div></div></section>`}
+let openL='';
+function vLessons(){return `<section class="wrap band"><h1>שיעורים קצרים</h1><p style="margin:10px 0 18px">ההסבר בעברית מספיק גם בלי הסרטון. הסרטונים באנגלית ונפתחים באתר המקור. צופים לפני הגלישה, לא תוך כדי.</p>${pending}<div style="margin-top:24px">${L.map(l=>`<details class="lesson" id="l-${l[0]}" ${openL===l[0]?'open':''}><summary>${l[1]}</summary><div class="in"><div><ol>${l[3].map(x=>`<li>${x}</li>`).join('')}</ol><p><b>שימו לב:</b> ${l[4]}</p><p style="margin-top:10px">${vid(l[5])}</p></div>${diag(l[2])}</div></details>`).join('')}</div></section>`}
+function vJournal(){
+ const p=get('profile'),t=today(),n=Math.min(p.days,gap(p.date,t)+1),ls=logs();
+ if(n<1)return `<section class="wrap band"><h1>היומן נפתח על השלג</h1><p style="margin-top:12px">הדיווח הראשון יהיה ב-${nice(p.date)}. הוא לוקח פחות מדקה וקובע את התרגילים של מחר.</p></section>`;
+ const days=[...Array(n)].map((_,i)=>add(p.date,i));
+ if(!ld||!days.includes(ld.date))pick(days[n-1]);
+ const ds=drillsFor(ld.date),r=last(),good=Object.keys(r).filter(k=>r[k]==='good');
+ return `<section class="wrap band"><h1>איך היה היום?</h1><div class="row" style="margin-top:18px">${days.map((d,i)=>`<button data-a="day" data-v="${d}" aria-pressed="${d===ld.date}">יום ${i+1}</button>`).join('')}</div><div class="log">
+ ${ds.map(d=>`<fieldset><legend>${d[1]}</legend><div class="row">${Object.entries(RES).map(([v,l])=>`<button data-a="res" data-k="${d[0]}" data-v="${v}" aria-pressed="${ld.res[d[0]]===v}">${l}</button>`).join('')}</div></fieldset>`).join('')}
+ <fieldset><legend>כמה ביטחון הרגשתם? 1 נמוך, 5 גבוה</legend><div class="row">${[1,2,3,4,5].map(v=>`<button data-a="conf" data-v="${v}" aria-pressed="${ld.conf===v}">${v}</button>`).join('')}</div></fieldset>
+ <label>הערה (לא חובה)<textarea id="j-note" rows="2" maxlength="500">${esc(ld.note)}</textarea></label>
+ <label class="task"><input type="checkbox" id="j-pain" ${ld.pain?'checked':''}><span>היה לי כאב או שנפצעתי</span></label>
+ ${msg?`<p role="status" class="err">${msg}</p>`:''}<div><button class="go" data-a="save">שמירת הדיווח</button></div></div></section>
+ ${ls.length?`<section style="background:var(--tint)"><div class="wrap band"><h2>ההתקדמות עד עכשיו</h2><div class="cols" style="margin-top:20px"><div><h3>ביטחון לפי יום</h3><div class="chart">${ls.filter(l=>l.conf).map(l=>`<div>${l.conf}<i style="height:${l.conf*20}%"></i>יום ${gap(p.date,l.date)+1}</div>`).join('')}</div></div><div><h3>מיומנויות שהצליחו</h3><p style="margin-top:10px">${good.length?good.map(k=>D[DI[k]]?.[1]).filter(Boolean).join(' · '):'עדיין אין. התרגילים יחזרו מחר.'}</p>${ls.filter(l=>l.note).map(l=>`<p style="margin-top:12px"><b>יום ${gap(p.date,l.date)+1}:</b> ${esc(l.note)}</p>`).join('')}</div></div></div></section>`:''}`}
+function pick(d){const l=get('log-'+d);ld={date:d,res:{...l?.res},conf:l?.conf||0,note:l?.note||'',pain:!!l?.pain,at:l?.at||0}}
+function vProfile(){const p=get('profile'),q=(k,i)=>Q[i][2].find(o=>o[0]===p[k])?.[1]||'';
+ return `<section class="wrap band"><h1>הפרופיל שלכם</h1><div class="cols" style="margin-top:22px"><div style="display:grid;gap:12px"><p><b>רמה:</b> ${['','מתחילים מהבסיס','עוצרים ומתחילים לפנות','מחברים פניות'][level(p)]}</p><p><b>ניסיון:</b> ${q('exp',0)}</p><p><b>כושר:</b> ${q('fit',2)}</p><p><b>היום הראשון:</b> ${nice(p.date)}</p><p><b>ימי גלישה:</b> ${p.days}</p>${p.place?`<p><b>יעד:</b> ${esc(p.place)}</p>`:''}<div><button data-a="edit">עדכון התשובות</button></div></div><div style="display:grid;gap:14px"><h2>הנתונים שלי</h2><p>התשובות והיומן נשמרים באזור הפרטי שלכם. אל תכתבו בהערות פרטים רפואיים.</p>${demo?'':`<div class="row"><button data-a="wipe">${wipe?'כן, למחוק הכול':'מחיקת כל הנתונים'}</button>${wipe?'<button class="plain" data-a="nowipe">ביטול</button>':''}</div>`}<button data-a="demo" ${demo?'hidden':''}>צפייה בהדגמה</button></div></div></section>`}
+const show={today:vToday,prep:vPrep,lessons:vLessons,journal:vJournal,profile:vProfile};
+function render(top){
+ const p=get('profile'),v=view(),nav=$('#nav');
+ $('#demo').hidden=!demo;nav.hidden=!p||step>=0;
+ nav.innerHTML=Object.entries(views).map(([k,l])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${l}</a>`).join('');
+ $('#main').innerHTML=step>=0?quiz():p?show[v]():welcome();
+ if(top)scrollTo(0,0)}
+const go=h=>{if(location.hash!=='#'+h)location.hash=h;render(1)};
+function valid(){
+ const k=Q[step][0];
+ if(k==='trip'){const n=+(draft.days||5);if(!/^\d{4}-\d\d-\d\d$/.test(draft.date||''))return'בחרו תאריך';if(gap(today(),draft.date)<-14)return'התאריך עבר. בחרו תאריך מאוחר יותר';if(!Number.isInteger(n)||n<1||n>14)return'בחרו בין יום אחד ל-14 ימים';draft.days=n}
+ if(k==='ok'&&!draft.ok)return'צריך לאשר כדי להמשיך';return''}
+function fwd(){
+ msg=valid();if(msg)return render();
+ step++;if(step===1&&draft.exp==='0'){draft.can='none';step++}
+ if(step<Q.length)return render(1);
+ const old=get('profile'),same=old?.date===draft.date;
+ put('profile',{...draft,cleared:old?.cleared||0,weeks:same?old.weeks:Math.min(6,Math.max(0,Math.ceil(gap(today(),draft.date)/7)))});
+ step=-1;editing=false;ld=null;go('today')}
+function startDemo(){
+ const t=iso(new Date()),d0=add(t,-1),mk=data=>({data,ts:1});
+ demo={date:t,S:{profile:mk({exp:'0',can:'none',fit:'mid',date:d0,place:'יעד לדוגמה',days:5,ok:true,weeks:3,cleared:0}),prep:mk({'f3-0':1,'f3-1':1,'f2-0':1,g1:1,g2:1,g3:1,p1:1,p2:1}),['log-'+d0]:mk({res:{d1:'good',d2:'good',d3:'almost'},conf:2,note:'הקימה הייתה קשה, אבל בסוף הצלחתי פעם אחת.',pain:false,at:1})}};
+ step=-1;ld=null;msg='';go('today')}
+const act={
+ start(){draft={days:5};editing=false;msg='';step=0;render(1)},
+ ans(v){draft[Q[step][0]]=v;fwd()},fwd,
+ back(){msg='';step--;if(step===1&&draft.exp==='0')step--;if(step<0)editing=false;render(1)},
+ demo:startDemo,exit(){demo=null;ld=null;msg='';go('today')},
+ next(){demo.date=add(demo.date,1);ld=null;msg='';go('today')},
+ lesson(v){openL=v},
+ day(v){msg='';pick(v);render()},
+ res(v,k){ld.res[k]=v;msg='';render()},conf(v){ld.conf=+v;msg='';render()},
+ save(){const ds=drillsFor(ld.date);
+  if(!ld.pain&&!ds.some(d=>ld.res[d[0]])){msg='סמנו לפחות תרגיל אחד';return render()}
+  const res=Object.fromEntries(ds.filter(d=>ld.res[d[0]]).map(d=>[d[0],ld.res[d[0]]]));
+  const was=get('log-'+ld.date),{date,...x}=ld;put('log-'+date,{...x,res,at:x.pain&&was?.pain?was.at:Date.now()});
+  if(ld.pain&&blocked()){msg='';return go('today')}
+  msg='נשמר. התרגילים של מחר עודכנו.';render()},
+ clear(){put('profile',{...get('profile'),cleared:Date.now()});render(1)},
+ edit(){draft={...get('profile')};editing=true;msg='';step=0;render(1)},
+ wipe(){if(!wipe){wipe=true;return render()}for(const k in S)put(k,null);wipe=false;ld=null;go('today')},
+ nowipe(){wipe=false;render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.v,b.dataset.k)});
+document.addEventListener('input',e=>{const x=e.target;
+ if(x.dataset.d)draft[x.dataset.d]=x.type==='checkbox'?x.checked:x.value;
+ else if(x.id==='j-note')ld.note=x.value;else if(x.id==='j-pain')ld.pain=x.checked;
+ else if(x.dataset.t){const d={...get('prep')};x.checked?d[x.dataset.t]=1:delete d[x.dataset.t];put('prep',d);const a=[...document.querySelectorAll('[data-t]')],n=a.filter(i=>i.checked).length;$('#pn').textContent=`${n} מתוך ${a.length} משימות הושלמו`;$('#pb').style.width=n/a.length*100+'%'}});
+addEventListener('hashchange',()=>{msg='';wipe=false;if(view()==='lessons'){render();const l=openL&&$('#l-'+openL);l?l.scrollIntoView({block:'start'}):scrollTo(0,0);openL=''}else render(1)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({step,editing,draft,ld,demo}));
+const boot=d=>{if(d?.draft){step=d.step;editing=d.editing;draft=d.draft;ld=d.ld;demo=d.demo}render();connect()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
